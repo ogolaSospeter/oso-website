@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Job {
+  id               String           @id @default(cuid())
+  slug             String           @unique
+  title            String
+  description      String
+  jobType          String
+  remuneration     String
+  datePosted       DateTime
+  dateClosing      DateTime
+  status           String           @default("active")
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  requirements     Json
+  qualifications   Json
+  responsibilities Json
+  applications     JobApplication[]
+}
+
+model JobApplication {
+  id             String   @id
+  jobId          String
+  name           String
+  email          String
+  resumeUrl      String?
+  coverLetterUrl String?
+  submittedAt    DateTime
+  contactAddress String?
+  job            Job      @relation(fields: [jobId], references: [id])
+}
+
+model Project {
+  id           String @id
+  slug         String @unique
+  title        String
+  description  String
+  category     String
+  image        String
+  caseStudyUrl String
+  tags         Json
+  orderIndex   Int
+}
+
+model Service {
+  id           String  @id
+  slug         String  @unique
+  title        String
+  description  String
+  overview     String?
+  benefits     String?
+  process      String?
+  technologies String?
+  icon         String?
+  image        String?
+}
+
+model Team {
+  id          String  @id
+  name        String
+  role        String
+  image       String?
+  bio         String?
+  shortBio    String?
+  department  String?
+  socialLinks Json?
+  featured    Boolean @default(false)
+}
+
+model EmployeeTestimonial {
+  id      String @id
+  name    String
+  role    String
+  image   String
+  content String
+}
+
+model ClientTestimonial {
+  id       String @id
+  author   String
+  position String
+  quote    String
+  imageSrc String
+}
+
+model Admin {
+  id            String   @id @default(cuid())
+  username      String   @unique
+  email         String
+  password_hash String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Settings {
+  id                 String   @id @default("1")
+  siteName           String
+  siteDescription    String
+  contactEmail       String
+  supportEmail       String
+  phoneNumber        String
+  address            String
+  facebookUrl        String?
+  twitterUrl         String?
+  linkedinUrl        String?
+  instagramUrl       String?
+  enableBlog         Boolean  @default(true)
+  enableTestimonials Boolean  @default(true)
+  enableNewsletter   Boolean  @default(true)
+  maintenanceMode    Boolean  @default(false)
+  themeMode          String   @default("system")
+  lightThemeColor    String?
+  darkThemeColor     String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
